@@ -1,0 +1,96 @@
+twins:
+  book:
+    label: "图书"
+    type: entity
+    state_stream:
+      mode: versioned
+    fields:
+      title:
+        label: "书名"
+        type: string
+        required: true
+      author:
+        label: "作者"
+        type: string
+      isbn:
+        label: "ISBN"
+        type: string
+      price:
+        label: "价格"
+        type: decimal
+      status:
+        label: "状态"
+        type: enum
+        options:
+          - { value: available, label: "可借" }
+          - { value: borrowed, label: "已借出" }
+          - { value: reserved, label: "已预约" }
+        default_value: available
+
+  reader:
+    label: "读者"
+    type: entity
+    state_stream:
+      mode: versioned
+    fields:
+      name:
+        label: "姓名"
+        type: string
+        required: true
+      phone:
+        label: "电话"
+        type: string
+      membership:
+        label: "会员等级"
+        type: enum
+        options:
+          - { value: normal, label: "普通" }
+          - { value: vip, label: "VIP" }
+        default_value: normal
+
+  book_inventory:
+    label: "库存记录"
+    type: activity
+    related_entities:
+      - entity: book
+        key: book_id
+        label: "图书"
+    state_stream:
+      mode: time_series    # 按 time_key（如 "2026-03"）存储，同一 time_key 覆盖更新
+    unique_key: [period]
+    fields:
+      period:
+        label: "月份"
+        type: string
+        required: true
+        storage: unique_key
+      stock:
+        label: "库存数量"
+        type: number
+      location:
+        label: "存放位置"
+        type: string
+
+  borrow_record:
+    label: "借阅记录"
+    type: activity
+    related_entities:
+      - entity: book
+        key: book_id
+        label: "图书"
+      - entity: reader
+        key: reader_id
+        label: "读者"
+    state_stream:
+      mode: versioned
+    fields:
+      borrow_date:
+        label: "借出日期"
+        type: date
+        required: true
+      return_date:
+        label: "归还日期"
+        type: date
+      note:
+        label: "备注"
+        type: string
